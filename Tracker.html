@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Expense Tracker</title>
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+body{
+background:navy;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:15px;
+}
+.card{
+background:white;
+width:100%;
+max-width:420px;
+padding:25px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 0 15px rgba(0,0,0,0.3);
+}
+.hidden{
+display:none;
+}
+input,select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+button{
+width:100%;
+padding:12px;
+background:navy;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+button:hover{
+background:#000066;
+}
+ul{
+list-style:none;
+margin-top:15px;
+}
+li{
+background:#f3f3f3;
+padding:10px;
+margin-bottom:8px;
+border-radius:6px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+.income{
+background:green;
+color:white;
+padding:3px 8px;
+border-radius:5px;
+font-size:12px;
+}
+.expense{
+background:red;
+color:white;
+padding:3px 8px;
+border-radius:5px;
+font-size:12px;
+}
+small{
+color:gray;
+}
+.summary{
+background:#f2f2f2;
+padding:15px;
+margin-top:15px;
+border-radius:8px;
+}
+
+
+</style>
+</head>
+<body>
+<div id="loginPage" class="card">
+<h2 style="color:navy;">Login</h2>
+<input type="text" id="fullname" placeholder="Full Name">
+<input type="email" id="email" placeholder="Email">
+<button onclick="login()">Login</button>
+</div>
+<div id="trackerPage" class="card hidden">
+<h2>Expense Tracker</h2>
+<input type="date" id="date">
+<input type="number" id="amount" placeholder="Amount">
+<input type="text" id="category"
+placeholder="What is this for? (Food, Salary, Travel...)">
+<select id="type">
+<option value="income">Income (+)</option>
+<option value="expense">Expense (-)</option>
+</select>
+<button onclick="addRecord()">Calculate</button>
+<h3>Total Balance: Rs <span id="balance">0</span></h3>
+<div class="summary">
+<h3>Monthly Summary</h3>
+<p>Total Income: Rs <span id="incomeTotal">0</span></p>
+<p>Total Expense: Rs <span id="expenseTotal">0</span></p>
+<p>Net Amount: Rs <span id="netTotal">0</span></p>
+</div>
+<ul id="recordList"></ul>
+</div>
+<script>
+let records = JSON.parse(localStorage.getItem("records")) || [];
+function login(){
+let name=document.getElementById("fullname").value;
+let email=document.getElementById("email").value;
+if(name==="" || email===""){
+alert("Please fill all fields");
+return;
+}
+localStorage.setItem("user",JSON.stringify({name,email}));
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("trackerPage").classList.remove("hidden");
+loadRecords();
+}
+function addRecord(){
+let date=document.getElementById("date").value;
+let amount=Number(document.getElementById("amount").value);
+let category=document.getElementById("category").value;
+let type=document.getElementById("type").value;
+if(date==="" || amount==="" || category===""){
+alert("Fill all fields");
+return;
+}
+if(type==="expense"){
+amount=-amount;
+}
+records.push({
+date:date,
+amount:amount,
+category:category,
+type:type
+});
+localStorage.setItem("records",JSON.stringify(records));
+loadRecords();
+document.getElementById("amount").value="";
+document.getElementById("category").value="";
+}
+function loadRecords(){
+let list=document.getElementById("recordList");
+list.innerHTML="";
+let balance=0;
+let incomeTotal=0;
+let expenseTotal=0;
+records.forEach(rec=>{
+balance+=rec.amount;
+if(rec.amount>0){
+incomeTotal+=rec.amount;
+}else{
+expenseTotal+=Math.abs(rec.amount);
+}
+let tag = rec.type==="income" ? "Income" : "Expense";
+let li=document.createElement("li");
+li.innerHTML=`
+<div>
+${rec.date} | Rs ${rec.amount}<br>
+<small>${rec.category}</small>
+</div>
+<span class="${rec.type}">${tag}</span>
+`;
+list.appendChild(li);
+
+});
+document.getElementById("balance").innerText=balance;
+document.getElementById("incomeTotal").innerText=incomeTotal;
+document.getElementById("expenseTotal").innerText=expenseTotal;
+document.getElementById("netTotal").innerText=
+incomeTotal-expenseTotal;
+}
+window.onload=function(){
+let user=localStorage.getItem("user");
+if(user){
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("trackerPage").classList.remove("hidden");
+loadRecords();
+}
+}
+</script>
+</body>
+</html>

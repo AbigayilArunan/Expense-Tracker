@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Income Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+
+<div id="loginPage" class="card">
+    <h2>Login</h2>
+
+    <input type="text" id="fullname" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+
+    <button onclick="loginUser()">Login</button>
+</div>
+
+
+<div id="mainPage" class="card hidden">
+
+    <h2>Income & Expense Manager</h2>
+
+    <input type="date" id="date">
+
+    <input type="number" id="amount" placeholder="Amount">
+
+    <select id="type">
+        <option value="income">Income (+)</option>
+        <option value="expense">Expense (-)</option>
+    </select>
+
+    <button onclick="addRecord()">Calculate</button>
+
+    <h3>Total Balance: Rs <span id="balance">0</span></h3>
+
+    <ul id="recordList"></ul>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
